@@ -29,23 +29,23 @@ def task_05(spark: SparkSession) -> DataFrame:
     """
 
     # 1. Read the required tables
-    actor_df: DataFrame = read_table(spark, "actor").select(
+    actor_df: DataFrame = read_table(spark, "actor", "actor_id").select(
         "actor_id",
         "first_name",
         "last_name"
     )
 
-    film_actor_df: DataFrame = read_table(spark, "film_actor").select(
+    film_actor_df: DataFrame = read_table(spark, "film_actor", "film_id").select(
         "actor_id",
         "film_id"
     )
 
-    film_category_df: DataFrame = read_table(spark, "film_category").select(
+    film_category_df: DataFrame = read_table(spark, "film_category", "film_id").select(
         "film_id",
         "category_id"
     )
 
-    category_df: DataFrame = read_table(spark, "category").select(
+    category_df: DataFrame = read_table(spark, "category", "category_id").select(
         "category_id",
         "name"
     )
@@ -89,6 +89,7 @@ def task_05(spark: SparkSession) -> DataFrame:
         .orderBy("actor_rank", "last_name", "first_name")
         .select("first_name", "last_name", "film_count")
     )
+
 
     # 7. Display the result
     result_df.show(result_df.count(), truncate=False)

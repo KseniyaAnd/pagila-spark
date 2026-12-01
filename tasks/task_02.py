@@ -22,10 +22,10 @@ def task_02(spark: SparkSession) -> DataFrame:
     """
 
     # 1. Read the required tables
-    rental_df: DataFrame = read_table(spark, "rental")
-    inventory_df: DataFrame = read_table(spark, "inventory")
-    film_actor_df: DataFrame = read_table(spark, "film_actor")
-    actor_df: DataFrame = read_table(spark, "actor")
+    rental_df: DataFrame = read_table(spark, "rental", "rental_id")
+    inventory_df: DataFrame = read_table(spark, "inventory", "inventory_id")
+    film_actor_df: DataFrame = read_table(spark, "film_actor", "film_id")
+    actor_df: DataFrame = read_table(spark, "actor", "actor_id")
 
     # 2. Join rentals with inventory, films, and actors
     joined_df: DataFrame = (

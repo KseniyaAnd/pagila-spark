@@ -20,8 +20,8 @@ def task_04(spark: SparkSession) -> DataFrame:
     """
 
     # 1. Read the required tables
-    inventory_df: DataFrame = read_table(spark, "inventory")
-    film_df: DataFrame = read_table(spark, "film").select(
+    inventory_df: DataFrame = read_table(spark, "inventory", "inventory_id")
+    film_df: DataFrame = read_table(spark, "film", "film_id").select(
         "film_id",
         "title"
     )

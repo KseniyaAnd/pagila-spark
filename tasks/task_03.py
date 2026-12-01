@@ -24,11 +24,11 @@ def task_03(spark: SparkSession) -> DataFrame:
     """
 
     # 1. Read the required tables
-    payment_df: DataFrame = read_table(spark, "payment")
-    rental_df: DataFrame = read_table(spark, "rental")
-    inventory_df: DataFrame = read_table(spark, "inventory")
-    film_category_df: DataFrame = read_table(spark, "film_category")
-    category_df: DataFrame = read_table(spark, "category")
+    payment_df: DataFrame = read_table(spark, "payment", "payment_id")
+    rental_df: DataFrame = read_table(spark, "rental", "rental_id")
+    inventory_df: DataFrame = read_table(spark, "inventory", "inventory_id")
+    film_category_df: DataFrame = read_table(spark, "film_category", "film_id")
+    category_df: DataFrame = read_table(spark, "category", "category_id")
 
     # 2. Join payments with rentals, inventory, and movie categories
     joined_df: DataFrame = (

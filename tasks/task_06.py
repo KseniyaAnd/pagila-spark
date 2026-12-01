@@ -28,9 +28,9 @@ def task_06(spark: SparkSession) -> DataFrame:
     """
 
     # 1. Read the required tables
-    customer_df: DataFrame = read_table(spark, "customer")
-    address_df: DataFrame = read_table(spark, "address")
-    city_df: DataFrame = read_table(spark, "city")
+    customer_df: DataFrame = read_table(spark, "customer", "customer_id")
+    address_df: DataFrame = read_table(spark, "address", "address_id")
+    city_df: DataFrame = read_table(spark, "city", "city_id")
 
     # 2. Join customers with their addresses and cities
     joined_df: DataFrame = (

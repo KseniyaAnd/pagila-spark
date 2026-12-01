@@ -38,13 +38,13 @@ def task_07(spark: SparkSession) -> DataFrame:
     """
 
     # 1. Read the required tables
-    rental_df: DataFrame = read_table(spark, "rental")
-    inventory_df: DataFrame = read_table(spark, "inventory")
-    film_category_df: DataFrame = read_table(spark, "film_category")
-    category_df: DataFrame = read_table(spark, "category")
-    customer_df: DataFrame = read_table(spark, "customer")
-    address_df: DataFrame = read_table(spark, "address")
-    city_df: DataFrame = read_table(spark, "city")
+    rental_df: DataFrame = read_table(spark, "rental", "rental_id")
+    inventory_df: DataFrame = read_table(spark, "inventory", "inventory_id")
+    film_category_df: DataFrame = read_table(spark, "film_category", "film_id")
+    category_df: DataFrame = read_table(spark, "category", "category_id")
+    customer_df: DataFrame = read_table(spark, "customer", "customer_id")
+    address_df: DataFrame = read_table(spark, "address", "address_id")
+    city_df: DataFrame = read_table(spark, "city", "city_id")
 
     # 2. Join rentals with movies, categories, and customer locations
     joined_df: DataFrame = (

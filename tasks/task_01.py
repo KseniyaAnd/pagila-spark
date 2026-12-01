@@ -18,9 +18,9 @@ def task_01(spark: SparkSession) -> DataFrame:
         DataFrame: Movie count for each category.
     """
 
-    # 1. Read the required tables
-    category_df: DataFrame = read_table(spark, "category")
-    film_category_df: DataFrame = read_table(spark, "film_category")
+# 1. Read the required tables
+    category_df: DataFrame = read_table(spark, "category", "category_id")
+    film_category_df: DataFrame = read_table(spark, "film_category", "film_id")
 
     # 2. Join categories with their movies
     joined_df: DataFrame = film_category_df.join(
