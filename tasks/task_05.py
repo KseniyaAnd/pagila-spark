@@ -1,11 +1,13 @@
+
+from pyspark.sql import SparkSession, DataFrame
 from pyspark.sql import functions as F
 from pyspark.sql.window import Window
 from database import read_table
 
 
-def task_05(spark):
+def task_05(spark: SparkSession) -> DataFrame:
     """
-    Task 05: Output the top 3 actors who have appeared most in movies in the “Children” category. If several actors have the same number of movies, output all of them. 
+    Task 05: Output the top 3 actors who have appeared most in movies in the “Children” category. If several actors have the same number of movies, output all of them.
 
     Description:
         Retrieve actor, film_actor, film_category, and category data.
@@ -23,17 +25,33 @@ def task_05(spark):
         Sort the results by rank, last name, and first name.
 
     Returns:
-        None: Displays the resulting DataFrame.
+        DataFrame: Top 3 actor ranks, including ties.
     """
 
     # 1. Read the required tables
-    actor_df = read_table(spark, "actor")
-    film_actor_df = read_table(spark, "film_actor")
-    film_category_df = read_table(spark, "film_category")
-    category_df = read_table(spark, "category")
+    actor_df: DataFrame = read_table(spark, "actor").select(
+        "actor_id",
+        "first_name",
+        "last_name"
+    )
+
+    film_actor_df: DataFrame = read_table(spark, "film_actor").select(
+        "actor_id",
+        "film_id"
+    )
+
+    film_category_df: DataFrame = read_table(spark, "film_category").select(
+        "film_id",
+        "category_id"
+    )
+
+    category_df: DataFrame = read_table(spark, "category").select(
+        "category_id",
+        "name"
+    )
 
     # 2. Join actors with movies and their categories
-    joined_df = (
+    joined_df: DataFrame = (
         actor_df
         .join(film_actor_df, on="actor_id", how="inner")
         .join(film_category_df, on="film_id", how="inner")
@@ -41,12 +59,12 @@ def task_05(spark):
     )
 
     # 3. Filter movies belonging to the Children category
-    children_df = joined_df.filter(
+    children_df: DataFrame = joined_df.filter(
         F.col("name") == "Children"
     )
 
     # 4. Count distinct movies for each actor
-    actor_counts_df = (
+    actor_counts_df: DataFrame = (
         children_df
         .groupBy("actor_id", "first_name", "last_name")
         .agg(
@@ -59,13 +77,13 @@ def task_05(spark):
         F.col("film_count").desc()
     )
 
-    ranked_df = actor_counts_df.withColumn(
+    ranked_df: DataFrame = actor_counts_df.withColumn(
         "actor_rank",
         F.dense_rank().over(window)
     )
 
     # 6. Select the top 3 ranks, including ties
-    result_df = (
+    result_df: DataFrame = (
         ranked_df
         .filter(F.col("actor_rank") <= 3)
         .orderBy("actor_rank", "last_name", "first_name")
@@ -73,4 +91,6 @@ def task_05(spark):
     )
 
     # 7. Display the result
-    result_df.show()
+    result_df.show(result_df.count(), truncate=False)
+
+    return result_df

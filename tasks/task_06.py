@@ -1,11 +1,13 @@
+
+from pyspark.sql import SparkSession, DataFrame
 from pyspark.sql import functions as F
 from database import read_table
 
 
-def task_06(spark):
+def task_06(spark: SparkSession) -> DataFrame:
     """
-    Task 06: Output cities with the number of active and inactive customers (active - customer.active = 1). 
-             Sort by the number of inactive customers in descending order. 
+    Task 06: Output cities with the number of active and inactive customers (active - customer.active = 1).
+             Sort by the number of inactive customers in descending order.
 
     Description:
         Retrieve customer, address, and city data.
@@ -22,23 +24,23 @@ def task_06(spark):
         of inactive customers.
 
     Returns:
-        None: Displays the resulting DataFrame.
+        DataFrame: Number of active and inactive customers in each city.
     """
 
     # 1. Read the required tables
-    customer_df = read_table(spark, "customer")
-    address_df = read_table(spark, "address")
-    city_df = read_table(spark, "city")
+    customer_df: DataFrame = read_table(spark, "customer")
+    address_df: DataFrame = read_table(spark, "address")
+    city_df: DataFrame = read_table(spark, "city")
 
     # 2. Join customers with their addresses and cities
-    joined_df = (
+    joined_df: DataFrame = (
         customer_df
         .join(address_df, on="address_id", how="inner")
         .join(city_df, on="city_id", how="inner")
     )
 
     # 3. Count active and inactive customers in each city
-    result_df = (
+    result_df: DataFrame = (
         joined_df
         .groupBy("city_id", "city")
         .agg(
@@ -55,4 +57,6 @@ def task_06(spark):
     )
 
     # 5. Display the result
-    result_df.show()
+    result_df.show(result_df.count(), truncate=False)
+
+    return result_df

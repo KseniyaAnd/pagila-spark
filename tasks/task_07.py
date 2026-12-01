@@ -1,11 +1,13 @@
+
+from pyspark.sql import SparkSession, DataFrame
 from pyspark.sql import functions as F
 from pyspark.sql.window import Window
 from database import read_table
 
 
-def task_07(spark):
+def task_07(spark: SparkSession) -> DataFrame:
     """
-    Task 07: Output the category of movies that have the highest number of total rental hours in the cities (customer.address_id in this city), 
+    Task 07: Output the category of movies that have the highest number of total rental hours in the cities (customer.address_id in this city),
              and that start with the letter “a”. Do the same for cities with a “-” symbol.
 
     Description:
@@ -32,20 +34,20 @@ def task_07(spark):
         have the same total, include all of them.
 
     Returns:
-        None: Displays the resulting DataFrame.
+        DataFrame: Categories with the highest total rental hours in each city group.
     """
 
     # 1. Read the required tables
-    rental_df = read_table(spark, "rental")
-    inventory_df = read_table(spark, "inventory")
-    film_category_df = read_table(spark, "film_category")
-    category_df = read_table(spark, "category")
-    customer_df = read_table(spark, "customer")
-    address_df = read_table(spark, "address")
-    city_df = read_table(spark, "city")
+    rental_df: DataFrame = read_table(spark, "rental")
+    inventory_df: DataFrame = read_table(spark, "inventory")
+    film_category_df: DataFrame = read_table(spark, "film_category")
+    category_df: DataFrame = read_table(spark, "category")
+    customer_df: DataFrame = read_table(spark, "customer")
+    address_df: DataFrame = read_table(spark, "address")
+    city_df: DataFrame = read_table(spark, "city")
 
     # 2. Join rentals with movies, categories, and customer locations
-    joined_df = (
+    joined_df: DataFrame = (
         rental_df
         .join(inventory_df, on="inventory_id", how="inner")
         .join(film_category_df, on="film_id", how="inner")
@@ -53,32 +55,49 @@ def task_07(spark):
         .join(customer_df, on="customer_id", how="inner")
         .join(address_df, on="address_id", how="inner")
         .join(city_df, on="city_id", how="inner")
-    )
-
-    # 3. Keep only completed rentals
-    returned_df = joined_df.filter(
-        F.col("return_date").isNotNull()
-    )
-
-    # 4. Divide cities into two groups
-    cities_df = returned_df.withColumn(
-        "city_group",
-        F.when(
-            F.lower(F.col("city")).startswith("a"),
-            "Cities starting with A"
-        ).when(
-            F.col("city").contains("-"),
-            "Cities containing -"
+        .select(
+            "rental_date",
+            "return_date",
+            "city",
+            "name"
         )
     )
 
+    # 3. Keep only completed rentals
+    returned_df: DataFrame = joined_df.filter(
+        F.col("return_date").isNotNull()
+    )
+
+    # 4. Divide cities into two independent groups
+
+    # Cities starting with A
+    cities_starting_with_a_df: DataFrame = returned_df.filter(
+        F.lower(F.col("city")).startswith("a")
+    ).withColumn(
+        "city_group",
+        F.lit("Cities starting with A")
+    )
+
+    # Cities containing "-"
+    cities_with_hyphen_df: DataFrame = returned_df.filter(
+        F.col("city").contains("-")
+    ).withColumn(
+        "city_group",
+        F.lit("Cities containing -")
+    )
+
+    # Combine both groups
+    cities_df: DataFrame = cities_starting_with_a_df.unionByName(
+        cities_with_hyphen_df
+    )
+
     # 5. Keep only cities belonging to the selected groups
-    filtered_df = cities_df.filter(
+    filtered_df: DataFrame = cities_df.filter(
         F.col("city_group").isNotNull()
     )
 
     # 6. Calculate rental duration in hours
-    rental_hours_df = filtered_df.withColumn(
+    rental_hours_df: DataFrame = filtered_df.withColumn(
         "rental_hours",
         (
             F.col("return_date").cast("long")
@@ -87,7 +106,7 @@ def task_07(spark):
     )
 
     # 7. Calculate total rental hours for each category in each group
-    category_hours_df = (
+    category_hours_df: DataFrame = (
         rental_hours_df
         .groupBy("city_group", "name")
         .agg(
@@ -100,13 +119,13 @@ def task_07(spark):
         F.col("total_rental_hours").desc()
     )
 
-    ranked_df = category_hours_df.withColumn(
+    ranked_df: DataFrame = category_hours_df.withColumn(
         "category_rank",
         F.dense_rank().over(window)
     )
 
     # 9. Select the category with the highest rental hours in each group
-    result_df = (
+    result_df: DataFrame = (
         ranked_df
         .filter(F.col("category_rank") == 1)
         .select(
@@ -119,3 +138,5 @@ def task_07(spark):
 
     # 10. Display the result
     result_df.show()
+
+    return result_df

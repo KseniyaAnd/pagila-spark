@@ -1,10 +1,12 @@
+
+from pyspark.sql import SparkSession, DataFrame
 from pyspark.sql import functions as F
 from database import read_table
 
 
-def task_01(spark):
+def task_01(spark: SparkSession) -> DataFrame:
     """
-    Task 01: Output the number of movies in each category, sorted in descending order. 
+    Task 01: Output the number of movies in each category, sorted in descending order.
 
     Description:
         Retrieve movie categories and their corresponding movie IDs.
@@ -13,22 +15,22 @@ def task_01(spark):
         order by movie count.
 
     Returns:
-        None: Displays the resulting DataFrame.
+        DataFrame: Movie count for each category.
     """
 
     # 1. Read the required tables
-    category_df = read_table(spark, "category")
-    film_category_df = read_table(spark, "film_category")
+    category_df: DataFrame = read_table(spark, "category")
+    film_category_df: DataFrame = read_table(spark, "film_category")
 
     # 2. Join categories with their movies
-    joined_df = film_category_df.join(
+    joined_df: DataFrame = film_category_df.join(
         category_df,
         on="category_id",
         how="inner"
     )
 
     # 3. Count movies in each category and sort by count
-    result_df = (
+    result_df: DataFrame = (
         joined_df
         .groupBy("name")
         .agg(F.count("film_id").alias("film_count"))
@@ -37,3 +39,5 @@ def task_01(spark):
 
     # 4. Display the result
     result_df.show()
+
+    return result_df
