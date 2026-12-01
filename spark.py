@@ -19,6 +19,10 @@ def create_spark_session():
     spark = (
         SparkSession.builder
         .appName("PagilaAnalytics")
+        .config(
+            "spark.jars.packages",
+            "org.postgresql:postgresql:42.7.8"
+        )
         .getOrCreate()
     )
 
